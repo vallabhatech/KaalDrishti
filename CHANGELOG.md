@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-03 — Add held-out metrics utility
+
+- Added a standard-library CLI that saves binary alert metrics from a supplied held-out CSV to JSON.
+- Included false-positive count/rate, precision, recall, F1, accuracy as a secondary metric, confusion matrix, threshold, test/class counts, optional score-based ROC-AUC and average precision, and optional per-group breakdowns.
+- Added validation for labels, finite scores and thresholds, malformed CSV rows, and score/threshold prediction consistency.
+- Documented that the tool does not create splits, choose thresholds, train models, or produce current project performance results.
+
 ## 2026-12-03 — Baseline and comparison limits documented
 
 - Documented the exact-match rules as the active operational baseline, including its input and lack of a numeric threshold.

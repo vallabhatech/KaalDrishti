@@ -8,6 +8,8 @@ KaalDrishti demonstrates how explicitly authorized, synthetic security events ca
 
 This repository is a **rule-based security telemetry lab**. It does not currently collect real endpoint telemetry, train an anomaly-detection model, compare a model with a dataset baseline, or evaluate against a labeled security dataset. The rule severities are configured labels; they are not measured accuracy, calibrated confidence, or probabilities. See [the scope statement](docs/SCOPE.md), [dataset provenance record](docs/DATASET.md), and [baseline definition](docs/BASELINES.md).
 
+A standard-library script can calculate metrics from an independently labeled, already-held-out binary CSV, but no such dataset or result is included. See [evaluation metrics](docs/EVALUATION_METRICS.md). The script does not train models, split data, or select thresholds.
+
 All simulator events are synthetic. The app does not capture keystrokes, clipboard contents, webcam frames, screenshots, credentials, or establish covert persistence.
 
 ## Event-to-alert flow
@@ -49,6 +51,7 @@ A green Actions run means the code checks and synthetic workflow tests passed. I
 - [Event schema and features](docs/FEATURES.md)
 - [Baseline definition and comparison policy](docs/BASELINES.md)
 - [Leakage-safe evaluation splits](docs/EVALUATION_SPLITS.md)
+- [Metrics utility and report format](docs/EVALUATION_METRICS.md)
 - [Architecture and alert flow](docs/ARCHITECTURE.md)
 - [Detection rules](docs/DETECTION_RULES.md)
 - [Threat model](docs/THREAT_MODEL.md)

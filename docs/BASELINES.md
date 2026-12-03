@@ -47,8 +47,12 @@ Before comparison, select and inspect a compatible dataset, define an independen
 
 Use only if the selected dataset contains suitable numeric features. Document the exact input columns, scaling or other transforms, training population (for example, the training benign subset if labels are suitable and that use is declared), implementation/library version, random seed, and contamination/score-threshold procedure. Fit the model and preprocessing on training data only. Select the anomaly-score threshold on validation data only under a predeclared objective; do not use test labels to tune it. Report the frozen threshold and test results with the same partitions and metrics used for other methods.
 
+## Metrics utility
+
+[`scripts/evaluate_metrics.py`](../scripts/evaluate_metrics.py) saves FPR and FP count, precision, recall, F1, confusion matrix, test-set size, explicit threshold, optional score-based ROC-AUC and average precision, and optional per-group results. Its usage and report definitions are in [EVALUATION_METRICS.md](EVALUATION_METRICS.md). It computes metrics only; it does not create a dataset split, fit a model, validate label quality, or select a threshold. It must be run only on independent predictions for a held-out test set. No report is currently generated because no compatible labeled test set exists.
+
 ## Scores, confidence, and reporting
 
 The active code has no model probability, calibrated confidence, or anomaly score. Rule severity is a configured string (for example, `high` or `critical`), not a confidence value. A legacy SQLite `confidence` column is removed by schema migration and is not read or exposed. Any historical fixed confidence numbers must be treated as retired constants, not model probabilities or measured confidence.
 
-Do not claim an accuracy, false-positive rate, precision, recall, F1, ROC-AUC, or comparative improvement from the current synthetic workflow. Report “not evaluated” until a compatible dataset, independent target, leakage-safe split, and baseline evaluation are actually implemented and run. See [DATASET.md](DATASET.md), [FEATURES.md](FEATURES.md), and [EVALUATION_SPLITS.md](EVALUATION_SPLITS.md).
+Do not claim accuracy, false-positive rate, precision, recall, F1, ROC-AUC, or comparative improvement from the current synthetic workflow. Report “not evaluated” until a compatible dataset, independent target, leakage-safe split, and baseline evaluation are actually implemented and run. See [DATASET.md](DATASET.md), [FEATURES.md](FEATURES.md), and [EVALUATION_SPLITS.md](EVALUATION_SPLITS.md).

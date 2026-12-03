@@ -16,6 +16,7 @@ The intended use is learning and demonstration. This scope describes what the co
 - Store accepted event records in a local SQLite database.
 - Review recent records through an authenticated API or the analyst console.
 - Run software-quality and workflow tests through GitHub Actions.
+- Calculate standard binary alert metrics from an externally prepared, held-out CSV using the evaluation utility. This does not add a dataset, model, split, or project performance claim.
 
 ## Data source and inputs
 
@@ -42,9 +43,11 @@ The existing exact-match rules are the operational baseline: their input is the 
 
 There is no confidence score, probability, learned model, feature vector, baseline metric, or detection-accuracy claim in the active implementation.
 
-## Evaluation claims
+## Metrics and evaluation claims
 
-False-positive rate, precision, recall, F1, ROC-AUC, and threat-detection accuracy are not reported. This lab has no labeled real-world test set or independent ground truth from which to calculate those metrics. The synthetic API tests verify input validation, deterministic rule mapping, persistence, and responses only.
+[`../scripts/evaluate_metrics.py`](../scripts/evaluate_metrics.py) calculates and saves metrics for a user-supplied binary held-out CSV. It reports FPR and false-positive count, precision, recall, F1, confusion matrix, test-set and class counts, the score threshold when applicable, optional ROC-AUC/average precision, and optional per-group results. It does not train, split, select thresholds, or establish that input labels or partitions are valid.
+
+No report is currently published. The lab has no labeled real-world test set or independent ground truth, so false-positive rate, precision, recall, F1, ROC-AUC, and threat-detection accuracy are not measured for KaalDrishti. The synthetic API tests verify input validation, deterministic rule mapping, persistence, and responses only. See [EVALUATION_METRICS.md](EVALUATION_METRICS.md) for usage and limitations.
 
 For future comparisons, use compatible data fields, leakage-safe splits, train-only preprocessing, and validation-only threshold selection as described in [EVALUATION_SPLITS.md](EVALUATION_SPLITS.md) and [BASELINES.md](BASELINES.md).
 
