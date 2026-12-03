@@ -29,7 +29,19 @@ KaalDrishti is a defensive cybersecurity platform for experimenting with endpoin
 
 The simulator produces defensive test cases for authentication brute-force patterns, suspicious process execution, persistence modification attempts, unexpected network activity, and protected-file integrity changes.
 
-Each scenario is mapped to a rule ID, severity, confidence value, and MITRE ATT&CK technique identifier for training and analysis.
+Each scenario maps to a rule ID, severity, confidence value, and MITRE ATT&CK technique identifier for training and analysis. These values are labels for synthetic scenarios; they are not measured threat-detection accuracy.
+
+## Automated checks
+
+GitHub Actions runs the quality checks on every push and pull request, and can also be started manually from the **Actions** tab. The workflow reports Ruff linting separately from pytest results. The test job runs on Python 3.10, 3.11, 3.12, and 3.13, compiling the project and running the API/detection tests in each version.
+
+Check the **Actions** tab for the current status. The automated tests cover authentication, event validation, supported scenario detection, SQLite persistence, and API responses. They use synthetic events and do not validate detection against real endpoint threats.
+
+Local checks are optional for development:
+
+    python -m compileall -q .
+    ruff check .
+    pytest -q
 
 ## Quick start — Windows
 
@@ -48,11 +60,6 @@ Analyst console:
 
     $env:KAALDRISHTI_API_TOKEN="change-me"
     python control_gui.py
-
-Tests:
-
-    pytest -q
-    ruff check .
 
 ## API
 
@@ -92,8 +99,6 @@ All event ingestion requires X-API-Key. Only events marked as authorized simulat
 The roadmap document in the repository remains the source for planned platform evolution.
 
 ## Development
-
-Every push and pull request runs compilation, Ruff, and pytest checks across supported Python versions.
 
 Never commit real API tokens or generated databases. Use .env.example for local configuration.
 

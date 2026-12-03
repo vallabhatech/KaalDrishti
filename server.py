@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone
+from typing import Any
 
 from flask import Flask, jsonify, request
 
@@ -16,6 +17,7 @@ store = EventStore()
 
 
 def authorized() -> bool:
+    """Return whether the caller supplied the configured API token."""
     return bool(API_TOKEN) and request.headers.get("X-API-Key") == API_TOKEN
 
 
@@ -50,7 +52,12 @@ def ingest_event():
     if missing:
         return jsonify(error="missing required fields", fields=missing), 400
 
-    if payload["source"] != "simulator" or payload.get("metadata", {}).get("authorized") is not True:
+    metadata: Any = payload.get("metadata")
+    if (
+        payload["source"] != "simulator"
+        or not isinstance(metadata, dict)
+        or metadata.get("authorized") is not True
+    ):
         return jsonify(error="only authorized simulated lab events are accepted"), 400
 
     detection = detect(payload)
