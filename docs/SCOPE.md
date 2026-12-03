@@ -19,7 +19,7 @@ The intended use is learning and demonstration. This scope describes what the co
 
 ## Data source and inputs
 
-The only event source included in the active application is the repository's own simulator and synthetic tests. The application does not currently read operating-system telemetry, endpoint sensors, public security datasets, or real incident logs.
+The only event source included in the active application is the repository's own simulator and synthetic tests. The application does not currently read operating-system telemetry, endpoint sensors, public security datasets, or real incident logs. See [the dataset and provenance record](DATASET.md) for generator details and the review of a public dataset candidate.
 
 The rule engine uses one input for its match: the exact `event_type` string. Other event fields are validated or retained for display/storage; they are not model features. For example, the current `auth.bruteforce` scenario is emitted already labeled by the simulator. The implementation does not count failed logins or discover a brute-force pattern from raw authentication records.
 
