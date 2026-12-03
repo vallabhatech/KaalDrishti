@@ -64,7 +64,8 @@ def ingest_event():
     if detection is None:
         return jsonify(error="unsupported event type"), 422
 
-    received_at = datetime.now(timezone.utc).isoformat()
+    # timezone.utc retains compatibility with the project's Python 3.10 floor.
+    received_at = datetime.now(timezone.utc).isoformat()  # noqa: UP017
     store.save(payload, detection.__dict__, received_at)
     return jsonify(
         status="accepted",
