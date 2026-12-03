@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-03 — Baseline and comparison limits documented
+
+- Documented the exact-match rules as the active operational baseline, including its input and lack of a numeric threshold.
+- Recorded why it cannot produce a valid dataset comparison or model-performance metrics from the simulator.
+- Defined input, preprocessing, and threshold-selection requirements for future rule, numeric-threshold, frequency, or Isolation Forest comparisons.
+- Clarified that retired fixed confidence values are not model probabilities or measured confidence.
+
 ## 2026-12-03 — Scope clarified as a rule-based telemetry lab
 
 - Declared KaalDrishti's active scope as a synthetic, rule-based security telemetry lab.

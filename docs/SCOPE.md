@@ -26,7 +26,7 @@ The rule engine uses one input for its match: the exact `event_type` string. Oth
 ## How an alert is generated
 
 1. A client submits a JSON event to `POST /api/events` with a valid `X-API-Key`.
-2. The API checks required fields, that `source` is `simulator`, and that `metadata.authorized` is exactly `true`.
+2. The API checks required fields, that `source` is `simulator`, and that both `metadata.lab` and `metadata.authorized` are exactly `true`.
 3. The deterministic rule table looks up the event's `event_type`.
 4. A matching event receives the rule's predefined ID, title, severity, reason, and ATT&CK reference.
 5. The accepted event and rule metadata are stored in SQLite and returned to the client.
@@ -34,15 +34,19 @@ The rule engine uses one input for its match: the exact `event_type` string. Oth
 
 An unmatched event is rejected. A matched synthetic scenario demonstrates a rule firing; it does not establish that a real attack happened.
 
-## Severity and ATT&CK references
+## Severity, ATT&CK references, and baseline
 
 Severity is a static label configured for each rule. It is not an impact score computed from evidence. ATT&CK identifiers are reference mappings for the training scenarios; the mapping is not validation by MITRE or confirmation of an observed technique.
 
-There is no confidence score, probability, learned model, feature vector, baseline comparison, or detection-accuracy claim in the active implementation.
+The existing exact-match rules are the operational baseline: their input is the simulator-provided `event_type`, and they have no numeric threshold. Because that field is also how the synthetic scenario is labeled, this baseline cannot be fairly scored as detection performance. No anomaly model or dataset baseline comparison has been run. See [BASELINES.md](BASELINES.md).
+
+There is no confidence score, probability, learned model, feature vector, baseline metric, or detection-accuracy claim in the active implementation.
 
 ## Evaluation claims
 
 False-positive rate, precision, recall, F1, ROC-AUC, and threat-detection accuracy are not reported. This lab has no labeled real-world test set or independent ground truth from which to calculate those metrics. The synthetic API tests verify input validation, deterministic rule mapping, persistence, and responses only.
+
+For future comparisons, use compatible data fields, leakage-safe splits, train-only preprocessing, and validation-only threshold selection as described in [EVALUATION_SPLITS.md](EVALUATION_SPLITS.md) and [BASELINES.md](BASELINES.md).
 
 ## Out of scope
 
