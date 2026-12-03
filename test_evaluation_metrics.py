@@ -171,7 +171,7 @@ def test_missing_invalid_or_non_finite_score_is_rejected(tmp_path, raw_score):
     input_csv = tmp_path / "scores.csv"
     input_csv.write_text(f"truth,score\n1,{raw_score}\n", encoding="utf-8")
 
-    expected = "score must be a number" if raw_score == "nope" else "score must be finite"
+    expected = "score must be finite" if raw_score in {"nan", "inf", "-inf"} else "score must be a number"
     with pytest.raises(ValueError, match=expected):
         evaluate_csv(
             input_path=input_csv,
