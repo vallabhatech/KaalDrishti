@@ -6,8 +6,8 @@ import argparse
 import csv
 import json
 import math
-from pathlib import Path
 from collections.abc import Sequence
+from pathlib import Path
 
 
 def _ratio(numerator: int, denominator: int) -> dict:
