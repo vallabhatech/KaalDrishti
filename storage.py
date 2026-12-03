@@ -8,7 +8,6 @@ from pathlib import Path
 
 from detection import RULES
 
-
 _EVENT_COLUMNS = (
     "event_id",
     "received_at",
