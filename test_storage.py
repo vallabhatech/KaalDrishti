@@ -2,7 +2,7 @@
 
 import sqlite3
 
-from detection import Detection, RULES
+from detection import RULES, Detection
 from storage import EventStore
 
 
