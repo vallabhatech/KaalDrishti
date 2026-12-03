@@ -7,7 +7,7 @@ import uuid
 
 import requests
 
-from config import API_TOKEN, CLOUD_ENDPOINT, CLIENT_NAME, SEND_INTERVAL_SECONDS
+from config import API_TOKEN, CLIENT_NAME, CLOUD_ENDPOINT, SEND_INTERVAL_SECONDS
 
 
 SCENARIOS = [
