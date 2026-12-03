@@ -25,6 +25,14 @@ def make_event(event_type="auth.bruteforce"):
     }
 
 
+def post_event(client, payload):
+    return client.post(
+        "/api/events",
+        headers={"X-API-Key": "test-token"},
+        json=payload,
+    )
+
+
 def test_health(client):
     response = client.get("/health")
     assert response.status_code == 200
@@ -43,11 +51,7 @@ def test_event_list_requires_authentication(client):
 
 @pytest.mark.parametrize("event_type", sorted(RULES))
 def test_each_synthetic_scenario_matches_its_configured_rule(client, event_type):
-    response = client.post(
-        "/api/events",
-        headers={"X-API-Key": "test-token"},
-        json=make_event(event_type),
-    )
+    response = post_event(client, make_event(event_type))
 
     assert response.status_code == 202
     assert response.json["detection"]["rule_id"] == RULES[event_type].rule_id
@@ -64,78 +68,88 @@ def test_each_synthetic_scenario_matches_its_configured_rule(client, event_type)
         ("event_type", ""),
         ("message", ""),
         ("source", ""),
+        ("event_id", 7),
+        ("client", []),
+        ("event_type", None),
+        ("message", {"text": "not a string"}),
+        ("source", True),
     ],
 )
-def test_missing_required_field_is_rejected(client, field, value):
+def test_required_fields_must_be_non_empty_strings(client, field, value):
     payload = make_event()
     payload[field] = value
-    response = client.post(
-        "/api/events",
-        headers={"X-API-Key": "test-token"},
-        json=payload,
-    )
+    response = post_event(client, payload)
     assert response.status_code == 400
     assert field in response.json["fields"]
 
 
-@pytest.mark.parametrize("metadata", [None, [], "invalid"])
-def test_malformed_metadata_is_rejected(client, metadata):
+@pytest.mark.parametrize("metadata", [None, [], "invalid", {}])
+def test_malformed_or_incomplete_metadata_is_rejected(client, metadata):
     payload = make_event()
     payload["metadata"] = metadata
-    response = client.post(
-        "/api/events",
-        headers={"X-API-Key": "test-token"},
-        json=payload,
-    )
+    response = post_event(client, payload)
     assert response.status_code == 400
 
 
 def test_non_simulator_source_is_rejected(client):
     payload = make_event()
     payload["source"] = "device"
-    response = client.post(
-        "/api/events",
-        headers={"X-API-Key": "test-token"},
-        json=payload,
-    )
+    response = post_event(client, payload)
+    assert response.status_code == 400
+
+
+@pytest.mark.parametrize("field", ["lab", "authorized"])
+@pytest.mark.parametrize("value", [False, "true", 1, None])
+def test_metadata_markers_must_be_true_booleans(client, field, value):
+    payload = make_event()
+    payload["metadata"][field] = value
+    response = post_event(client, payload)
     assert response.status_code == 400
 
 
 def test_unauthorized_simulation_is_rejected(client):
     payload = make_event()
     payload["metadata"]["authorized"] = False
-    response = client.post(
-        "/api/events",
-        headers={"X-API-Key": "test-token"},
-        json=payload,
-    )
+    response = post_event(client, payload)
     assert response.status_code == 400
 
 
+@pytest.mark.parametrize(
+    ("payload_field", "value"),
+    [
+        ("host", "endpoint-01"),
+        ("destination_category", "external"),
+        ("event_rate", 10),
+    ],
+)
+def test_undocumented_top_level_fields_are_rejected(client, payload_field, value):
+    payload = make_event()
+    payload[payload_field] = value
+    response = post_event(client, payload)
+    assert response.status_code == 400
+    assert response.json["fields"] == [payload_field]
+
+
+def test_undocumented_metadata_fields_are_rejected(client):
+    payload = make_event()
+    payload["metadata"]["process_category"] = "shell"
+    response = post_event(client, payload)
+    assert response.status_code == 400
+    assert response.json["fields"] == ["process_category"]
+
+
 def test_legacy_anomaly_event_name_is_not_supported(client):
-    response = client.post(
-        "/api/events",
-        headers={"X-API-Key": "test-token"},
-        json=make_event("network.anomaly"),
-    )
+    response = post_event(client, make_event("network.anomaly"))
     assert response.status_code == 422
 
 
 def test_unknown_event_is_rejected(client):
-    response = client.post(
-        "/api/events",
-        headers={"X-API-Key": "test-token"},
-        json=make_event("unknown"),
-    )
+    response = post_event(client, make_event("unknown"))
     assert response.status_code == 422
 
 
 def test_accepted_event_is_saved_and_listed(client):
-    response = client.post(
-        "/api/events",
-        headers={"X-API-Key": "test-token"},
-        json=make_event(),
-    )
+    response = post_event(client, make_event())
     assert response.status_code == 202
     assert response.json["detection"]["technique"] == "T1110"
 

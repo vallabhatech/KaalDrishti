@@ -15,6 +15,10 @@ app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = MAX_REQUEST_BYTES
 store = EventStore()
 
+EVENT_FIELDS = {"event_id", "client", "event_type", "message", "source", "metadata"}
+METADATA_FIELDS = {"lab", "authorized"}
+REQUIRED_STRING_FIELDS = ("event_id", "client", "event_type", "message", "source")
+
 
 def authorized() -> bool:
     """Return whether the caller supplied the configured API token."""
@@ -47,16 +51,29 @@ def ingest_event():
     if not isinstance(payload, dict):
         return jsonify(error="request body must be a JSON object"), 400
 
-    required = ("event_id", "client", "event_type", "message", "source")
-    missing = [key for key in required if not payload.get(key)]
-    if missing:
-        return jsonify(error="missing required fields", fields=missing), 400
+    unexpected = sorted(set(payload) - EVENT_FIELDS)
+    if unexpected:
+        return jsonify(error="unsupported fields", fields=unexpected), 400
+
+    invalid = [
+        key
+        for key in REQUIRED_STRING_FIELDS
+        if not isinstance(payload.get(key), str) or not payload[key].strip()
+    ]
+    if invalid:
+        return jsonify(error="required fields must be non-empty strings", fields=invalid), 400
 
     metadata: Any = payload.get("metadata")
+    if not isinstance(metadata, dict):
+        return jsonify(error="metadata must be a JSON object"), 400
+
+    unexpected_metadata = sorted(set(metadata) - METADATA_FIELDS)
+    if unexpected_metadata:
+        return jsonify(error="unsupported metadata fields", fields=unexpected_metadata), 400
     if (
         payload["source"] != "simulator"
-        or not isinstance(metadata, dict)
         or metadata.get("authorized") is not True
+        or metadata.get("lab") is not True
     ):
         return jsonify(error="only authorized simulated lab events are accepted"), 400
 
