@@ -49,6 +49,7 @@ A green Actions run means the code checks and synthetic workflow tests passed. I
 - [Scope and limitations](docs/SCOPE.md)
 - [Dataset and data provenance](docs/DATASET.md)
 - [Event schema and features](docs/FEATURES.md)
+- [Alert explainability](docs/ALERT_EXPLAINABILITY.md)
 - [Baseline definition and comparison policy](docs/BASELINES.md)
 - [Leakage-safe evaluation splits](docs/EVALUATION_SPLITS.md)
 - [Metrics utility and report format](docs/EVALUATION_METRICS.md)

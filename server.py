@@ -87,6 +87,7 @@ def ingest_event():
     return jsonify(
         status="accepted",
         event_id=payload["event_id"],
+        event_type=payload["event_type"],
         detection=detection_data,
         received_at=received_at,
     ), 202

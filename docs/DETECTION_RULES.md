@@ -24,3 +24,10 @@ There is no confidence/probability score. Earlier versions of the local SQLite s
 A test event with `event_type = "auth.bruteforce"` receives KD-AUTH-001 because the simulator labels it with that scenario. The project does not examine authentication logs, count failures, calculate a false-positive rate, or establish threat-detection accuracy.
 
 The existing rules are an operational baseline only. They receive the simulator's `event_type`, use exact-match lookup, and have no score threshold. No dataset comparison has been run. See [BASELINES.md](BASELINES.md) for the baseline input, applicability limits, and future comparison protocol.
+
+
+## Explainability and score distinction
+
+Each accepted API response and stored recent-alert record includes the matched rule ID, rule title, reason, configured severity, ATT&CK reference, and received_at timestamp. The analyst console displays these fields. received_at is when the API accepted the event in UTC; the current event schema does not contain a source occurrence timestamp.
+
+No measured feature is extracted: the sole selector is the exact simulator-provided event_type. There is no model score or numeric threshold. Severity is a static configured impact category and must not be described as model confidence or unusualness. See [ALERT_EXPLAINABILITY.md](ALERT_EXPLAINABILITY.md) for the complete event-to-alert path.

@@ -1,5 +1,7 @@
 """API and deterministic rule tests using isolated temporary databases."""
 
+from datetime import datetime
+
 import pytest
 
 import server
@@ -152,11 +154,19 @@ def test_accepted_event_is_saved_and_listed(client):
     response = post_event(client, make_event())
     assert response.status_code == 202
     assert response.json["detection"]["technique"] == "T1110"
+    assert response.json["event_type"] == "auth.bruteforce"
+    assert response.json["detection"]["rule_id"] == "KD-AUTH-001"
+    assert response.json["detection"]["reason"] == RULES["auth.bruteforce"].reason
+    received_at = datetime.fromisoformat(response.json["received_at"])
+    assert received_at.tzinfo is not None
 
     listed = client.get("/api/events", headers={"X-API-Key": "test-token"})
     assert listed.status_code == 200
-    assert listed.json["events"][0]["event_id"] == "test-1"
-    assert listed.json["events"][0]["rule_id"] == "KD-AUTH-001"
+    alert = listed.json["events"][0]
+    assert alert["event_id"] == "test-1"
+    assert alert["rule_id"] == "KD-AUTH-001"
+    assert alert["reason"] == RULES["auth.bruteforce"].reason
+    assert alert["received_at"] == response.json["received_at"]
 
 
 def test_non_json_request_is_rejected(client):

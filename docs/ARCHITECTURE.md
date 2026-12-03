@@ -7,7 +7,7 @@ KaalDrishti is a local-first, rule-based security telemetry lab. Its active pipe
 - **Scenario simulator (`main.py`)** creates predefined synthetic events and sends them to the API.
 - **Ingestion API (`server.py`)** authenticates the API key, validates required fields, and restricts accepted sources to explicitly authorized simulator events.
 - **Rule table (`detection.py`)** maps an exact event type to static alert metadata. It does not inspect host behavior or calculate a model score.
-- **SQLite store (`storage.py`)** keeps accepted events and their configured rule details.
+- **SQLite store (`storage.py`)** keeps accepted events and the exact rule explanation returned at ingestion, including rule ID, title, severity, reason, and technique.
 - **Analyst console (`control_gui.py`)** sends a selected synthetic scenario and displays the API response.
 - **GitHub Actions** runs lint, compilation, and synthetic API tests across supported Python versions.
 
@@ -38,7 +38,7 @@ GET /api/events or API response for analyst review
 
 ## Current limitations
 
-There is no endpoint sensor, external dataset, feature extraction, model, baseline, alert lifecycle, or measured false-positive rate. Rule severity is configured metadata. The tests establish expected software behavior for synthetic inputs only.
+There is no endpoint sensor, external dataset, feature extraction, model score, numeric threshold, alert lifecycle, or measured false-positive rate. Rule severity is configured metadata. The API receipt timestamp is not a source event-occurrence timestamp. The tests establish expected software behavior for synthetic inputs only. See [Alert Explainability](ALERT_EXPLAINABILITY.md) for exact field meanings and limitations.
 
 ## Future changes
 

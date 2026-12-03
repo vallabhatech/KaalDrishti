@@ -62,7 +62,7 @@ These values are the only current rule selectors. Their names/messages describe 
 
 ## Rule output and stored fields
 
-The server creates `received_at` after the rule match. The rule table supplies `rule_id`, `title`, `severity`, `technique`, and `reason`. These are alert/result fields, not event inputs and not features. The SQLite store also records the accepted event payload and adds rule details when listing events.
+The server creates `received_at` in UTC after the rule match; it is the API receipt/processing time, not a source event-occurrence timestamp. The rule table supplies `rule_id`, `title`, `severity`, `technique`, and `reason`. These are alert/result fields, not event inputs and not features. New SQLite rows persist the exact rule explanation used at ingestion; legacy rows can fall back to the current rule table for display. The API response and recent-alert records include the explanation and timestamp. The analyst console displays them in a readable form. See [ALERT_EXPLAINABILITY.md](ALERT_EXPLAINABILITY.md).
 
 There is no confidence, probability, model score, feature vector, or learned threshold. Rule severity is configured metadata and must not be presented as a measured risk probability.
 

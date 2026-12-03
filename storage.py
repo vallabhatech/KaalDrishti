@@ -1,4 +1,4 @@
-"""SQLite event store for the local synthetic telemetry lab."""
+"""SQLite store for events and the exact alert explanation raised at ingestion."""
 
 from __future__ import annotations
 
@@ -13,7 +13,10 @@ _EVENT_COLUMNS = (
     "received_at",
     "client",
     "event_type",
+    "rule_id",
+    "title",
     "severity",
+    "reason",
     "technique",
     "payload",
 )
@@ -36,7 +39,10 @@ class EventStore:
                 received_at TEXT NOT NULL,
                 client TEXT NOT NULL,
                 event_type TEXT NOT NULL,
+                rule_id TEXT NOT NULL,
+                title TEXT NOT NULL,
                 severity TEXT NOT NULL,
+                reason TEXT NOT NULL,
                 technique TEXT,
                 payload TEXT NOT NULL
             )"""
@@ -76,14 +82,18 @@ class EventStore:
         with self._connect() as conn:
             conn.execute(
                 """INSERT OR REPLACE INTO events
-                (event_id, received_at, client, event_type, severity, technique, payload)
-                VALUES (?, ?, ?, ?, ?, ?, ?)""",
+                (event_id, received_at, client, event_type, rule_id, title, severity,
+                 reason, technique, payload)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
                 (
                     event["event_id"],
                     received_at,
                     event["client"],
                     event["event_type"],
+                    detection["rule_id"],
+                    detection["title"],
                     detection["severity"],
+                    detection["reason"],
                     detection["technique"],
                     json.dumps(event, separators=(",", ":")),
                 ),
@@ -92,28 +102,44 @@ class EventStore:
     def recent(self, limit: int = 50) -> list[dict]:
         with self._connect() as conn:
             rows = conn.execute(
-                """SELECT event_id, received_at, client, event_type, severity, technique
+                """SELECT event_id, received_at, client, event_type, rule_id, title,
+                   severity, reason, technique
                 FROM events ORDER BY received_at DESC LIMIT ?""",
                 (limit,),
             ).fetchall()
 
         results = []
         for row in rows:
-            event_id, received_at, client, event_type, severity, technique = row
-            record = {
-                "event_id": event_id,
-                "received_at": received_at,
-                "client": client,
-                "event_type": event_type,
-                "severity": severity,
-                "technique": technique,
-            }
-            detection = RULES.get(event_type)
-            if detection is not None:
-                record.update(
-                    rule_id=detection.rule_id,
-                    title=detection.title,
-                    reason=detection.reason,
-                )
-            results.append(record)
+            (
+                event_id,
+                received_at,
+                client,
+                event_type,
+                rule_id,
+                title,
+                severity,
+                reason,
+                technique,
+            ) = row
+            # Older database rows predate persisted explanations. Resolve those
+            # once at read time while preserving saved explanations for new rows.
+            if not rule_id:
+                detection = RULES.get(event_type)
+                if detection is not None:
+                    rule_id = detection.rule_id
+                    title = detection.title
+                    reason = detection.reason
+            results.append(
+                {
+                    "event_id": event_id,
+                    "received_at": received_at,
+                    "client": client,
+                    "event_type": event_type,
+                    "rule_id": rule_id,
+                    "title": title,
+                    "severity": severity,
+                    "reason": reason,
+                    "technique": technique,
+                }
+            )
         return results

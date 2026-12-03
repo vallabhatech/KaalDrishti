@@ -1,3 +1,11 @@
+## 2026-12-03 — Persist and display alert explanations
+
+- Documented the event-to-alert path and the absence of feature extraction, model score, and numeric threshold.
+- Saved the exact rule ID, title, reason, severity, and technique with new alert records so later rule-table changes do not rewrite their explanations.
+- Kept a compatibility fallback for older stored alerts that predate persisted rule explanations.
+- Formatted analyst-console output with rule, reason, configured severity, and API receipt timestamp labeled as receipt time.
+- Added tests for API and stored alert explanations, timestamp semantics, and explanation persistence.
+
 # Changelog
 
 ## 2026-12-03 — Add held-out metrics utility

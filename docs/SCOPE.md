@@ -39,7 +39,7 @@ An unmatched event is rejected. A matched synthetic scenario demonstrates a rule
 
 Severity is a static label configured for each rule. It is not an impact score computed from evidence. ATT&CK identifiers are reference mappings for the training scenarios; the mapping is not validation by MITRE or confirmation of an observed technique.
 
-The existing exact-match rules are the operational baseline: their input is the simulator-provided `event_type`, and they have no numeric threshold. Because that field is also how the synthetic scenario is labeled, this baseline cannot be fairly scored as detection performance. No anomaly model or dataset baseline comparison has been run. See [BASELINES.md](BASELINES.md).
+The existing exact-match rules are the operational baseline: their input is the simulator-provided `event_type`, and they have no numeric threshold. Because that field is also how the synthetic scenario is labeled, this baseline cannot be fairly scored as detection performance. No anomaly model or dataset baseline comparison has been run. The alert path and displayed explanation are documented in [ALERT_EXPLAINABILITY.md](ALERT_EXPLAINABILITY.md). See [BASELINES.md](BASELINES.md).
 
 There is no confidence score, probability, learned model, feature vector, baseline metric, or detection-accuracy claim in the active implementation.
 
