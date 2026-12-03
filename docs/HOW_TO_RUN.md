@@ -1,30 +1,30 @@
 # How to Run KaalDrishti
 
-A quick local setup guide for the KaalDrishti Endpoint Threat Detection & Security Telemetry Lab.
+KaalDrishti is a local rule-based security telemetry lab. This guide runs the Flask API, synthetic event generator, and optional analyst console. It does not install a device sensor or collect real endpoint data.
 
 ## Prerequisites
 
-- Python 3.10+
+- Python 3.10 or newer
 - Git
 - Windows PowerShell or Command Prompt
 
-## 1. Clone
+## 1. Clone the repository
 
 ```powershell
 git clone https://github.com/vallabhatech/KaalDrishti.git
 cd KaalDrishti
 ```
 
-## 2. Create a virtual environment
+## 2. Create and activate a virtual environment
 
-### PowerShell
+PowerShell:
 
 ```powershell
 py -m venv .venv
 .\.venv\Scripts\Activate.ps1
 ```
 
-### Command Prompt
+Command Prompt:
 
 ```cmd
 py -m venv .venv
@@ -38,139 +38,99 @@ python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-## 4. Configure
+## 4. Configure the local lab
 
-Copy `.env.example` to `.env`. For local development, the important settings are:
+Copy `.env.example` to `.env`, then set a development-only API key. Keep the same value for the server and clients.
 
-| Variable | Example |
-|---|---|
-| `KAALDRISHTI_ENDPOINT` | `http://127.0.0.1:5000/api/events` |
-| `KAALDRISHTI_API_TOKEN` | `change-me` |
-| `KAALDRISHTI_CLIENT` | `lab-client` |
-| `KAALDRISHTI_INTERVAL` | `5` |
-| `PORT` | `5000` |
+| Variable | Default | Purpose |
+|---|---|---|
+| `KAALDRISHTI_API_TOKEN` | empty | Required API key; set a long random value for local use |
+| `KAALDRISHTI_ENDPOINT` | `http://127.0.0.1:10000/api/events` | Simulator/GUI ingestion endpoint |
+| `KAALDRISHTI_CLIENT` | `local-lab` | Client label attached to generated events |
+| `KAALDRISHTI_INTERVAL` | `10` | Seconds between simulator events (minimum 1) |
+| `MAX_REQUEST_BYTES` | `65536` | Maximum API request body size |
+| `HOST` | `127.0.0.1` | API bind address; local-only by default |
+| `PORT` | `10000` | API port |
 
-## 5. Start the detection server
+For a quick PowerShell session, set the token before starting each process:
 
-Open **Terminal 1**:
+```powershell
+$env:KAALDRISHTI_API_TOKEN = "replace-with-a-long-random-development-token"
+```
+
+## 5. Start the API
+
+In Terminal 1:
 
 ```powershell
 python server.py
 ```
 
-The server runs at `http://127.0.0.1:5000`.
-
-Test it:
+The API listens at `http://127.0.0.1:10000` by default. Check its health endpoint:
 
 ```powershell
-Invoke-RestMethod http://127.0.0.1:5000/health
+Invoke-RestMethod http://127.0.0.1:10000/health
 ```
 
-## 6. Run the security event simulator
+## 6. Generate synthetic scenarios
 
-Open **Terminal 2**:
+In Terminal 2, set the same API key and run:
 
 ```powershell
+$env:KAALDRISHTI_API_TOKEN = "replace-with-a-long-random-development-token"
 python main.py
 ```
 
-It generates synthetic, authorized security events for scenarios such as authentication brute force, suspicious processes, persistence attempts, network anomalies, and file-integrity changes.
+The simulator sends the five predefined event types repeatedly. Stop it with Ctrl+C. The rule engine matches each scenario by its event type; it does not inspect real processes, network connections, or authentication activity.
 
-The simulator does not capture keyboard input, clipboard contents, camera data, screenshots, or other user content.
+## 7. Use the analyst console (optional)
 
-## 7. Open the analyst GUI
-
-Open **Terminal 3**:
+In Terminal 3, set the same API key and launch:
 
 ```powershell
+$env:KAALDRISHTI_API_TOKEN = "replace-with-a-long-random-development-token"
 python control_gui.py
 ```
 
-Choose a synthetic scenario and send it to the local detection API.
+Choose a synthetic scenario. The console submits it to the local API and displays the response, including the matched rule details.
 
-## 8. Run quality checks
+## 8. View recent alert records
+
+The endpoint requires the API key:
 
 ```powershell
-pytest
+$headers = @{ "X-API-Key" = "replace-with-a-long-random-development-token" }
+Invoke-RestMethod -Headers $headers http://127.0.0.1:10000/api/events
+```
+
+Records are stored in `data/kaaldrishti.db`. This is local demo storage, not tamper-proof evidence management.
+
+## Automated checks
+
+GitHub Actions is the project's check runner. It runs Ruff separately and compiles/tests the application on Python 3.10, 3.11, 3.12, and 3.13 for each push and pull request. It can also be started manually from the Actions tab. These checks verify code behavior for synthetic test inputs; they are not security efficacy benchmarks.
+
+Optional local developer checks are:
+
+```powershell
+python -m compileall -q .
 ruff check .
-python -m compileall .
+pytest -q
 ```
-
-## 9. Data flow
-
-```text
-Synthetic Scenario
-       |
-       v
-main.py simulator
-       |
-       v
-Flask API
-       |
-       v
-Detection Rules
-       |
-       v
-SQLite Storage
-       |
-       v
-Analyst GUI / API
-```
-
-## 10. Runtime database
-
-Events are stored locally in:
-
-```text
-data/kaaldrishti.db
-```
-
-The `data/` directory is ignored by Git.
-
-To reset local data:
-
-```powershell
-Remove-Item data/kaaldrishti.db -ErrorAction SilentlyContinue
-```
-
-## 11. API endpoints
-
-- `GET /health` — service health
-- `POST /api/events` — authorized synthetic event ingestion
-- `GET /api/events` — recent stored events
-
-When authentication is enabled, use the `X-API-Key` header.
 
 ## Troubleshooting
 
 ### Port already in use
 
-Change `PORT` in `.env` and update `KAALDRISHTI_ENDPOINT` to use the same port.
+Choose another `PORT` and update `KAALDRISHTI_ENDPOINT` to match.
 
-### Module not found
+### API returns 401
 
-Activate the virtual environment and run:
+Ensure the server and client processes have the same non-empty `KAALDRISHTI_API_TOKEN`.
 
-```powershell
-pip install -r requirements.txt
-```
+### GUI cannot connect
 
-### PowerShell activation is blocked
+Start the API first and confirm that `KAALDRISHTI_ENDPOINT` uses the same host and port. The default is local-only.
 
-Run the virtual environment directly:
+## Lab boundary
 
-```powershell
-.\.venv\Scripts\python.exe server.py
-```
-
-## Development workflow
-
-Before committing:
-
-```powershell
-ruff check .
-pytest
-python -m compileall .
-```
-
-KaalDrishti is designed as a defensive cybersecurity learning and testing environment using synthetic, authorized telemetry.
+Only authorized synthetic simulator events are accepted. The application does not capture keystrokes, clipboard contents, camera data, screenshots, credentials, or other user content.

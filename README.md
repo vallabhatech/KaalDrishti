@@ -1,106 +1,56 @@
 # KaalDrishti
 
-**Endpoint Threat Detection & Security Telemetry Lab**
+**A rule-based security telemetry lab**
 
-KaalDrishti is a defensive cybersecurity platform for experimenting with endpoint-security telemetry, detection engineering, threat scoring, alert ingestion, and analyst workflows.
+KaalDrishti demonstrates how explicitly authorized, synthetic security events can be authenticated, validated, matched against deterministic rules, stored, and reviewed. It is a learning prototype for event ingestion and alert workflows.
 
-> **Lab boundary:** the repository uses explicitly authorized, synthetic security events. It does not capture keystrokes, clipboard contents, webcam frames, screenshots, credentials, or establish covert persistence.
+## Scope
 
-## Core pipeline
+This repository is a **rule-based security telemetry lab**. It does not currently collect real endpoint telemetry, train an anomaly-detection model, compare a model with a baseline, or evaluate against a labeled security dataset. The rule severities are configured labels; they are not measured accuracy, calibrated confidence, or probabilities. See [the scope statement](docs/SCOPE.md).
 
-    Synthetic endpoint scenarios
-              |
-              v
-       Authenticated API
-              |
-              v
-      Event validation
-              |
-              v
-      Detection rule engine
-              |
-              v
-      Threat classification
-              |
-              v
-      SQLite event store ---> Analyst console
+All simulator events are synthetic. The app does not capture keystrokes, clipboard contents, webcam frames, screenshots, credentials, or establish covert persistence.
 
-## Detection scenarios
+## Event-to-alert flow
 
-The simulator produces defensive test cases for authentication brute-force patterns, suspicious process execution, persistence modification attempts, unexpected network activity, and protected-file integrity changes.
+```text
+Synthetic scenario
+      ↓
+Authenticated Flask API
+      ↓
+Payload and simulator authorization checks
+      ↓
+Deterministic event-type rule match
+      ↓
+Alert details: rule ID, title, severity, reason, ATT&CK reference
+      ↓
+SQLite event store → authenticated recent-alert API / analyst console
+```
 
-Each scenario maps to a rule ID, severity, confidence value, and MITRE ATT&CK technique identifier for training and analysis. These values are labels for synthetic scenarios; they are not measured threat-detection accuracy.
+The selected rule is based only on the event type. The current implementation does not extract behavioral features or infer that an endpoint is compromised.
+
+## Synthetic scenarios
+
+The simulator can emit five named scenarios: repeated authentication failures, suspicious process execution, a persistence modification attempt, unexpected outbound network activity, and a protected-file integrity change. Each is a predefined test event mapped to a deterministic rule. These scenarios exercise the workflow; they are not live detections.
+
+## Run the lab
+
+See [How to Run](docs/HOW_TO_RUN.md) for setup instructions. By default, the API listens on localhost. Configure a development API token before starting the server, simulator, or analyst console.
 
 ## Automated checks
 
-GitHub Actions runs the quality checks on every push and pull request, and can also be started manually from the **Actions** tab. The workflow reports Ruff linting separately from pytest results. The test job runs on Python 3.10, 3.11, 3.12, and 3.13, compiling the project and running the API/detection tests in each version.
+GitHub Actions runs Ruff and the automated tests on every push and pull request, and can be started manually from the **Actions** tab. Tests run on Python 3.10–3.13 and use synthetic test inputs with temporary SQLite databases.
 
-Check the **Actions** tab for the current status. The automated tests cover authentication, event validation, supported scenario detection, SQLite persistence, and API responses. They use synthetic events and do not validate detection against real endpoint threats.
+A green Actions run means the code checks and synthetic workflow tests passed. It does **not** measure real-world detection performance. Check the repository’s [Actions](https://github.com/vallabhatech/KaalDrishti/actions) page for the latest run.
 
-Local checks are optional for development:
+## Project documents
 
-    python -m compileall -q .
-    ruff check .
-    pytest -q
+- [Scope and limitations](docs/SCOPE.md)
+- [Architecture and alert flow](docs/ARCHITECTURE.md)
+- [Detection rules](docs/DETECTION_RULES.md)
+- [Threat model](docs/THREAT_MODEL.md)
+- [Run guide](docs/HOW_TO_RUN.md)
 
-## Quick start — Windows
-
-    python -m venv .venv
-    .\.venv\Scripts\Activate.ps1
-    pip install -r requirements.txt
-    $env:KAALDRISHTI_API_TOKEN="change-me"
-    python server.py
-
-In another terminal:
-
-    $env:KAALDRISHTI_API_TOKEN="change-me"
-    python main.py
-
-Analyst console:
-
-    $env:KAALDRISHTI_API_TOKEN="change-me"
-    python control_gui.py
-
-## API
-
-- GET /health — service health.
-- POST /api/events — authenticated simulated event ingestion.
-- GET /api/events — authenticated recent detections.
-
-All event ingestion requires X-API-Key. Only events marked as authorized simulator data are accepted.
-
-## Project structure
-
-    KaalDrishti/
-    ├── main.py
-    ├── server.py
-    ├── detection.py
-    ├── storage.py
-    ├── control_gui.py
-    ├── config.py
-    ├── test_server.py
-    ├── docs/
-    │   ├── ARCHITECTURE.md
-    │   ├── THREAT_MODEL.md
-    │   └── DETECTION_RULES.md
-    └── .github/workflows/ci.yml
-
-## Security engineering goals
-
-1. Structured security event design
-2. Authenticated telemetry ingestion
-3. Detection-rule engineering
-4. Severity and confidence classification
-5. Local evidence storage
-6. Analyst-facing investigation workflows
-7. Repeatable adversary simulation without collecting real user content
-8. Automated quality gates
-
-The roadmap document in the repository remains the source for planned platform evolution.
-
-## Development
-
-Never commit real API tokens or generated databases. Use .env.example for local configuration.
+The included `AI_Endpoint_Threat_Detection_Platform_Roadmap.docx` is an archived proposal, not the active scope or a description of implemented capabilities. The scope document above is authoritative for the current project.
 
 ## License
 

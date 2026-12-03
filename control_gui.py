@@ -1,4 +1,4 @@
-"""Local analyst console for generating and inspecting lab events."""
+"""Analyst console for generating and reviewing synthetic lab events."""
 
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ def run_gui() -> None:
     root.geometry("640x430")
 
     tk.Label(root, text="KaalDrishti Analyst Console", font=("Segoe UI", 18, "bold")).pack(pady=14)
-    tk.Label(root, text="Generate authorized synthetic threat scenarios and inspect detections.").pack()
+    tk.Label(root, text="Send a predefined synthetic event and review its matched rule.").pack()
 
     scenario = tk.StringVar(value=SCENARIOS[0][0])
     tk.OptionMenu(root, scenario, *(name for name, _ in SCENARIOS)).pack(pady=12)
@@ -33,14 +33,16 @@ def run_gui() -> None:
         event = build_event(scenario.get(), description)
         try:
             response = requests.post(
-                CLOUD_ENDPOINT, json=event,
-                headers={"X-API-Key": API_TOKEN}, timeout=10
+                CLOUD_ENDPOINT,
+                json=event,
+                headers={"X-API-Key": API_TOKEN},
+                timeout=10,
             )
             output.insert("end", f"{response.status_code}: {response.text}\n")
         except requests.RequestException as exc:
             messagebox.showerror("Delivery failed", str(exc))
 
-    tk.Button(root, text="Generate & Detect", command=send, width=24).pack(pady=10)
+    tk.Button(root, text="Generate & Match Rule", command=send, width=24).pack(pady=10)
     tk.Button(root, text="Exit", command=root.destroy, width=24).pack()
     root.mainloop()
 

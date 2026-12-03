@@ -1,4 +1,4 @@
-"""KaalDrishti defensive telemetry simulator and API client."""
+"""KaalDrishti synthetic security-event simulator and API client."""
 
 from __future__ import annotations
 
@@ -10,27 +10,28 @@ import requests
 from config import API_TOKEN, CLIENT_NAME, CLOUD_ENDPOINT, SEND_INTERVAL_SECONDS
 
 SCENARIOS = [
-    ("auth.bruteforce", "Multiple failed authentication attempts detected."),
-    ("process.suspicious", "A simulated process matches a suspicious execution rule."),
-    ("persistence.attempt", "A simulated persistence modification was observed."),
-    ("network.anomaly", "A simulated endpoint made an unexpected outbound connection."),
-    ("file.integrity", "A simulated protected-file integrity change was detected."),
+    ("auth.bruteforce", "Synthetic repeated authentication-failure scenario."),
+    ("process.suspicious", "Synthetic suspicious process-execution scenario."),
+    ("persistence.attempt", "Synthetic persistence-modification scenario."),
+    ("network.unexpected", "Synthetic unexpected outbound network scenario."),
+    ("file.integrity", "Synthetic protected-file integrity-change scenario."),
 ]
 
 
 def build_event(event_type: str, message: str) -> dict:
+    """Build an explicitly authorized synthetic lab event."""
     return {
         "event_id": str(uuid.uuid4()),
         "client": CLIENT_NAME,
         "event_type": event_type,
         "message": message,
         "source": "simulator",
-        "severity": "medium",
         "metadata": {"lab": True, "authorized": True},
     }
 
 
 def send_event(event: dict) -> bool:
+    """Send one synthetic event to the configured API."""
     headers = {"Content-Type": "application/json"}
     if API_TOKEN:
         headers["X-API-Key"] = API_TOKEN
@@ -45,8 +46,8 @@ def send_event(event: dict) -> bool:
 
 
 def main() -> None:
-    print("KaalDrishti — endpoint threat detection lab")
-    print("Synthetic defensive scenarios only; no user-content or sensor capture is performed.")
+    print("KaalDrishti — rule-based security telemetry lab")
+    print("Synthetic scenarios only; no endpoint sensors or user-content capture.")
     sequence = 0
     while True:
         event_type, message = SCENARIOS[sequence % len(SCENARIOS)]

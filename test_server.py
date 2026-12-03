@@ -1,4 +1,4 @@
-"""API and detection tests using isolated temporary storage."""
+"""API and deterministic rule tests using isolated temporary databases."""
 
 import pytest
 
@@ -19,7 +19,7 @@ def make_event(event_type="auth.bruteforce"):
         "event_id": "test-1",
         "client": "pytest",
         "event_type": event_type,
-        "message": "synthetic test",
+        "message": "synthetic test event",
         "source": "simulator",
         "metadata": {"lab": True, "authorized": True},
     }
@@ -42,14 +42,18 @@ def test_event_list_requires_authentication(client):
 
 
 @pytest.mark.parametrize("event_type", sorted(RULES))
-def test_each_supported_scenario_is_detected(client, event_type):
+def test_each_synthetic_scenario_matches_its_configured_rule(client, event_type):
     response = client.post(
         "/api/events",
         headers={"X-API-Key": "test-token"},
         json=make_event(event_type),
     )
+
     assert response.status_code == 202
     assert response.json["detection"]["rule_id"] == RULES[event_type].rule_id
+    assert response.json["detection"]["severity"] == RULES[event_type].severity
+    assert response.json["detection"]["reason"] == RULES[event_type].reason
+    assert "confidence" not in response.json["detection"]
 
 
 @pytest.mark.parametrize(
@@ -108,6 +112,15 @@ def test_unauthorized_simulation_is_rejected(client):
     assert response.status_code == 400
 
 
+def test_legacy_anomaly_event_name_is_not_supported(client):
+    response = client.post(
+        "/api/events",
+        headers={"X-API-Key": "test-token"},
+        json=make_event("network.anomaly"),
+    )
+    assert response.status_code == 422
+
+
 def test_unknown_event_is_rejected(client):
     response = client.post(
         "/api/events",
@@ -124,12 +137,12 @@ def test_accepted_event_is_saved_and_listed(client):
         json=make_event(),
     )
     assert response.status_code == 202
-    assert response.json["detection"]["severity"] == "high"
     assert response.json["detection"]["technique"] == "T1110"
 
     listed = client.get("/api/events", headers={"X-API-Key": "test-token"})
     assert listed.status_code == 200
     assert listed.json["events"][0]["event_id"] == "test-1"
+    assert listed.json["events"][0]["rule_id"] == "KD-AUTH-001"
 
 
 def test_non_json_request_is_rejected(client):

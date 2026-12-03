@@ -1,4 +1,4 @@
-"""KaalDrishti authenticated defensive telemetry API."""
+"""Authenticated API for the local synthetic security telemetry lab."""
 
 from __future__ import annotations
 
@@ -7,8 +7,8 @@ from typing import Any
 
 from flask import Flask, jsonify, request
 
-from config import API_TOKEN, MAX_REQUEST_BYTES, PORT
-from detection import detect
+from config import API_TOKEN, HOST, MAX_REQUEST_BYTES, PORT
+from detection import detect, detection_record
 from storage import EventStore
 
 app = Flask(__name__)
@@ -23,7 +23,7 @@ def authorized() -> bool:
 
 @app.get("/")
 def home():
-    return jsonify(service="KaalDrishti", purpose="endpoint threat detection lab", status="ok")
+    return jsonify(service="KaalDrishti", purpose="rule-based security telemetry lab", status="ok")
 
 
 @app.get("/health")
@@ -64,13 +64,13 @@ def ingest_event():
     if detection is None:
         return jsonify(error="unsupported event type"), 422
 
-    # timezone.utc retains compatibility with the project's Python 3.10 floor.
     received_at = datetime.now(timezone.utc).isoformat()  # noqa: UP017
-    store.save(payload, detection.__dict__, received_at)
+    detection_data = detection_record(detection)
+    store.save(payload, detection_data, received_at)
     return jsonify(
         status="accepted",
         event_id=payload["event_id"],
-        detection=detection.__dict__,
+        detection=detection_data,
         received_at=received_at,
     ), 202
 
@@ -81,4 +81,4 @@ def request_too_large(_error):
 
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=PORT)
+    app.run(host=HOST, port=PORT)

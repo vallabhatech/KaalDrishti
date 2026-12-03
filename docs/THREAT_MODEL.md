@@ -1,29 +1,38 @@
 # Threat Model
 
+## Purpose and boundary
+
+This document covers a local learning lab that ingests predefined, authorized synthetic security events and demonstrates deterministic rule matching. It is not an endpoint security product and is not designed to monitor a real device.
+
 ## Assets
 
-- Security event integrity
-- Detection rules
-- API authentication token
-- Local detection database
-- Analyst decisions and alerts
+- API token used by simulator clients
+- Event payloads and configured rule table
+- Local SQLite event records
+- Analyst interpretation of displayed detections
 
-## Threats
+## Risks considered
 
-- Unauthenticated event injection
-- Malformed or oversized payloads
-- False or noisy detections
-- Tampered local evidence
-- Leaked API credentials
+- Unauthenticated or malformed API requests
+- Oversized request bodies
+- An event falsely claiming to be a simulator event
+- Leaked API tokens
+- A user mistaking a synthetic rule match for evidence of a real compromise
+- Local database changes or loss
 
-## Controls
+## Controls in the current lab
 
-- API-key authentication
-- Source and authorization validation
-- Request-size limits
-- Structured event validation
-- Deterministic detection rules
-- Secret exclusion through .gitignore
-- Automated tests and CI
+- API-key authentication on event ingestion and recent-event retrieval
+- Required-field validation, JSON-object validation, request-size limit, and explicit simulator marker
+- Deterministic event-type lookup with unknown types rejected
+- Localhost binding by default
+- Secret/database files excluded by repository ignore rules
+- GitHub Actions lint, compile, and automated synthetic API tests
 
-Covert surveillance, credential interception, private-content collection, evasion, destructive behavior, and persistence mechanisms are outside the lab design.
+## Limitations
+
+The simulator marker is not cryptographic provenance and can be copied by a client with access to the API. The API key is not a substitute for TLS; the default local-only binding is intentional. SQLite storage is not tamper-proof. The predefined rules are not validated against real activity and their static severity labels are not a measured risk score.
+
+## Non-goals
+
+Covert surveillance, collecting private user content, credential interception, stealth, evasion, malware behavior, destructive actions, and persistence mechanisms are outside this lab's design. Real endpoint monitoring and production deployment require a separate threat model and security review.
