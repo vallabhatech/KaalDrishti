@@ -9,7 +9,6 @@ import requests
 
 from config import API_TOKEN, CLIENT_NAME, CLOUD_ENDPOINT, SEND_INTERVAL_SECONDS
 
-
 SCENARIOS = [
     ("auth.bruteforce", "Multiple failed authentication attempts detected."),
     ("process.suspicious", "A simulated process matches a suspicious execution rule."),
